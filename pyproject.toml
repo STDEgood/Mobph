@@ -1,6 +1,6 @@
 [project]
 name = "mobph"
-version = "1.8.0"
+version = "1.9.0"
 description = "Mobph — 一门为 Android 而生的声明式编程语言：写 .mob，直接编译成可安装的 APK"
 readme = "README.md"
 requires-python = ">=3.10"

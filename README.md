@@ -92,12 +92,16 @@ adb install -r dist/hello.apk
 文件读写、结构化持久化（`save_json` / `load_list` / `load_map`，对象自动 `toMap`）、
 相册选图、相机拍照、通知（可点击跳页）、震动、剪贴板、分享、打开链接、多语言、深色模式。
 
-**工具链**：`check` / `parse` / `tokens` / `complete` / `build`；
+**工具链**：`check` / `parse` / `tokens` / `complete` / `build` / `doctor` / `edit`；
 正式发布支持 `--version-name/--version-code/--keystore/--minify`（R8）；
-编译期诊断带行列号与源码高亮，模块内联后仍指回真实文件。
+编译期诊断带行列号与源码高亮，模块内联后仍指回真实文件；
+**桌面编辑器**（Tkinter，零依赖）与**环境自动安装**见下节。
 
-**质量**：**152 个单元测试 + 13 个构建测试 + 30 个语言一致性用例**。
-构建测试会把全部示例真的交给 `javac` 编译、走完 `d8 → aapt2 → zipalign → apksigner` 并校验签名。
+| 项 | 结果 |
+|---|---|
+| 测试 | **168 个单元测试 + 13 个构建测试 + 30 个语言一致性用例** |
+| CI | Linux/Windows × Python 3.10/3.12 单元测试 + Linux 完整 APK 构建 |
+| 依赖 | 编译器与编辑器都是**纯 Python 标准库**；构建只用 JDK 与 Android SDK 自带工具 |
 
 ## 演示 App
 
@@ -120,6 +124,67 @@ adb install -r dist/mobph-demo.apk
 | 设备与存储 | 待办存成 JSON、配置存读、震动、剪贴板、分享、开链接 |
 | 布局导航 | 3 列网格、4 列按钮网格、**底部导航栏**、每秒刷新的定时器 |
 | 设置 | 开关/勾选/密码框/昵称，全部自动持久化 |
+
+## 桌面编辑器
+
+![Mobph 编辑器](docs/editor.png)
+
+```powershell
+mobph edit                    # 打开空编辑器
+mobph edit examples/demo.mob  # 直接打开某个文件
+```
+
+零第三方依赖（Python + Tkinter）：
+
+- **语法高亮**：注释 / 字符串 / 模板变量 / 数字 / 颜色 / 关键字 / 组件 / 属性 / 事件 / 类型，
+  关键字表直接取自编译器常量，不维护第二份
+- **补全**：`Ctrl+Space`，与命令行 `mobph complete` 同一套上下文推断
+- 行号、当前行高亮、回车自动缩进、`Ctrl+/` 切换注释、`Ctrl+Alt+L` 按 2 空格规则重排缩进
+- **问题面板**：`F5` 跑语义检查，逐条列出，双击跳到出错行列
+- **一键构建**：`F7` 构建 APK、`F8` `adb install` 到手机，日志实时打进输出面板
+- 左侧项目 `.mob` 文件树、查找、字号缩放、右键菜单
+- **插件**：`~/.mobph/plugins/*.py` 与 `<项目>/.mobph/plugins/*.py`，插件出错只影响自己
+
+### 插件写法
+
+```python
+# ~/.mobph/plugins/my.py
+KEYWORDS = ['我的关键字']                       # 额外高亮
+SNIPPETS = {'网络请求': 'set raw = await get "https://example.com"\n'}
+
+def setup(api):
+    api.register_command('统计行数', show_stats)  # 进「工具」菜单
+    api.add_completions(['json_get', 'save_json'])
+    api.on_save(lambda path, text: print(f'保存了 {path}'))
+
+def show_stats(editor):
+    lines = len(editor.text.get('1.0', 'end').splitlines())
+    editor.log(f'{lines} 行')
+```
+
+仓库里带了一个示例插件：`mobph/editor/example_plugin.py`（统计 + 插入页面骨架）。
+
+### 右键与文件关联（Windows）
+
+```powershell
+mobph setup-assoc              # 注册
+mobph setup-assoc --uninstall  # 注销
+```
+
+注册后：**双击 `.mob` 用编辑器打开**（`pythonw`，不弹黑框）；
+右键菜单多出 **用 Mobph 编辑器打开 / 检查语法 / 构建 APK** 三项。
+
+### 环境自动安装
+
+```powershell
+mobph doctor            # 检查 Python / JDK / Android SDK / build-tools / platform / adb
+mobph doctor --install  # 缺什么自动装（下载到 ~/.mobph，不需要管理员权限）
+```
+
+`--install` 会下载 Temurin JDK 17 与 Android cmdline-tools，再用 `sdkmanager`
+安装 `platform-tools`、`platforms;android-34`、`build-tools;34.0.0`。
+**不改系统环境变量**：路径写进 `~/.mobph/config.json`，编译器与编辑器都从这个文件读。
+编辑器启动时若发现环境缺失，会弹窗询问是否自动安装，进度打在输出面板。
 
 ## 项目结构
 

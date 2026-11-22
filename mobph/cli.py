@@ -207,6 +207,48 @@ def cmd_complete(args):
     return 0
 
 
+def cmd_doctor(args):
+    """检查 / 自动安装编译 APK 所需的环境。"""
+    from . import envsetup
+
+    report = envsetup.check()
+    print('[Mobph] 环境检查')
+    print(report.render())
+
+    if args.install and report.missing():
+        print('\n[Mobph] 开始自动安装（下载到 ~/.mobph，不需要管理员权限）…')
+
+        def progress(msg, frac):
+            bar = '#' * int(frac * 20)
+            print(f'  [{bar:<20}] {int(frac * 100):>3}%  {msg}')
+
+        try:
+            report = envsetup.install(progress)
+        except Exception as e:                     # noqa: BLE001
+            print(f'\n[Mobph] 自动安装失败：{e}', file=sys.stderr)
+            return 1
+        print('\n[Mobph] 安装后再检查一次：')
+        print(report.render())
+
+    if report.ok:
+        print('\n[Mobph] 环境就绪，可以 mobph build 了。')
+        return 0
+    print('\n[Mobph] 还缺环境。可以运行 `mobph doctor --install` 自动安装，'
+          '或按上面的提示手动安装。', file=sys.stderr)
+    return 1
+
+
+def cmd_edit(args):
+    """打开桌面编辑器。"""
+    from .editor.app import run_editor
+
+    target = Path(args.file).resolve() if args.file else None
+    if target is not None and not target.exists() and target.suffix != '.mob':
+        print(f'error: 文件不存在: {target}', file=sys.stderr)
+        return 2
+    return run_editor(target, install_if_missing=not args.no_install)
+
+
 def cmd_build(args):
     program, source, fatal = _frontend(args.file)
     if fatal:
@@ -369,6 +411,36 @@ def cmd_setup_assoc(args):
     winreg.SetValueEx(key, '', 0, winreg.REG_SZ, str(ico) + ',0')
     winreg.CloseKey(key)
 
+    # 默认打开方式：双击 .mob 用编辑器打开（pythonw 不弹黑框）
+    exe = Path(sys.executable)
+    pythonw = exe.with_name('pythonw.exe')
+    launcher = pythonw if pythonw.exists() else exe
+    key = winreg.CreateKey(winreg.HKEY_CURRENT_USER,
+                           r'Software\Classes\Mobph.Source\shell\open\command')
+    winreg.SetValueEx(key, '', 0, winreg.REG_SZ,
+                      f'"{launcher}" -m mobph edit "%1"')
+    winreg.CloseKey(key)
+
+    # 右键菜单
+    for verb, label, sub in (
+            ('edit', '用 Mobph 编辑器打开', 'edit'),
+            ('check', '用 Mobph 检查语法', 'check'),
+            ('build', '用 Mobph 构建 APK', 'build app')):
+        base = rf'Software\Classes\Mobph.Source\shell\{verb}'
+        key = winreg.CreateKey(winreg.HKEY_CURRENT_USER, base)
+        winreg.SetValueEx(key, '', 0, winreg.REG_SZ, label)
+        winreg.SetValueEx(key, 'Icon', 0, winreg.REG_SZ, str(ico) + ',0')
+        winreg.CloseKey(key)
+        key = winreg.CreateKey(winreg.HKEY_CURRENT_USER, base + r'\command')
+        if verb == 'edit':
+            winreg.SetValueEx(key, '', 0, winreg.REG_SZ,
+                              f'"{launcher}" -m mobph {sub} "%1"')
+        else:
+            winreg.SetValueEx(key, '', 0, winreg.REG_SZ,
+                              f'cmd /k ""{exe}" -m mobph {sub} "%1""')
+        winreg.CloseKey(key)
+    print('[Mobph] 已注册：双击打开编辑器，右键可「检查语法 / 构建 APK」')
+
     try:
         subprocess.run(['ie4uinit.exe', '-show'], timeout=5, capture_output=True)
     except (OSError, subprocess.TimeoutExpired):
@@ -400,6 +472,15 @@ def main(argv=None):
     p_complete.add_argument('--col', type=int, default=None,
                             help='列号（0 起，默认行尾）')
 
+    p_doctor = sub.add_parser('doctor', help='检查 / 自动安装 JDK 与 Android SDK')
+    p_doctor.add_argument('--install', action='store_true',
+                          help='缺什么就自动下载安装到 ~/.mobph')
+
+    p_edit = sub.add_parser('edit', help='打开 Mobph 桌面编辑器')
+    p_edit.add_argument('file', nargs='?', default=None)
+    p_edit.add_argument('--no-install', action='store_true',
+                        help='缺环境时不要自动安装')
+
     p_build = sub.add_parser('build', help='编译为 APK')
     p_build.add_argument('platform', choices=['app'],
                           help='构建目标（暂只支持 app）')
@@ -430,6 +511,8 @@ def main(argv=None):
     if args.command == 'tokens':      return cmd_tokens(args)
     if args.command == 'check':       return cmd_check(args)
     if args.command == 'complete':    return cmd_complete(args)
+    if args.command == 'doctor':      return cmd_doctor(args)
+    if args.command == 'edit':        return cmd_edit(args)
     if args.command == 'build':       return cmd_build(args)
     if args.command == 'setup-icon':  return cmd_setup_icon(args)
     if args.command == 'setup-assoc': return cmd_setup_assoc(args)

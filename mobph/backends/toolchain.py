@@ -1,10 +1,23 @@
 """探测 JDK / Android SDK 工具链。"""
 
+import json
 import os
 import re
 import shutil
+import sys
 from pathlib import Path
 from dataclasses import dataclass
+
+MOBPH_HOME = Path.home() / '.mobph'
+CONFIG_PATH = MOBPH_HOME / 'config.json'
+
+
+def _read_cfg() -> dict:
+    """读取 mobph doctor / 编辑器写入的路径配置（读不到就返回空）。"""
+    try:
+        return json.loads(CONFIG_PATH.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
 
 
 @dataclass
@@ -37,6 +50,13 @@ def _find_sdk_root() -> Path | None:
         v = os.environ.get(env)
         if v:
             candidates.append(Path(v))
+    # mobph doctor / 编辑器自动安装的 SDK
+    cfg = _read_cfg()
+    for key in ('ANDROID_HOME', 'sdk'):
+        v = cfg.get(key)
+        if v:
+            candidates.append(Path(v))
+    candidates.append(Path.home() / '.mobph' / 'sdk')
     candidates.append(Path.home() / 'AppData' / 'Local' / 'Android' / 'Sdk')
     for c in candidates:
         if c.exists():
@@ -99,9 +119,18 @@ def _latest_platform(sdk: Path) -> Path | None:
 
 def _find_jdk() -> tuple[str, str]:
     java_home = os.environ.get('JAVA_HOME')
+    cfg = _read_cfg()
     candidates: list[Path] = []
     if java_home:
         candidates.append(Path(java_home))
+    # mobph doctor / 编辑器自动下载的 JDK（~/.mobph/jdk）
+    for value in (cfg.get('JAVA_HOME'), cfg.get('jdk')):
+        if value:
+            candidates.append(Path(value))
+    auto_jdk = MOBPH_HOME / 'jdk'
+    if auto_jdk.exists():
+        candidates.extend(sorted(auto_jdk.glob('*'), reverse=True))
+        candidates.append(auto_jdk)
 
     for base in (
         Path('C:/Program Files/Java'),

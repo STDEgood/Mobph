@@ -4,6 +4,49 @@
 破坏语言表面（关键字、语义、原本报错的不再报错）升 **MAJOR**，
 新增内置函数/组件/属性升 **MINOR**，纯修复升 **PATCH**。
 
+## 1.9.0
+
+桌面编辑器、环境自动安装、Windows 右键集成。
+
+### 桌面编辑器（`mobph edit`）
+
+零第三方依赖（Python + Tkinter）：
+
+- **语法高亮**：注释/字符串/模板变量/数字/颜色/关键字/组件/属性/事件/类型/运算符，
+  关键字表直接取自编译器常量，不维护第二份
+- **补全**：`Ctrl+Space`，与 `mobph complete` 同一套上下文推断
+- 行号、当前行高亮、自动缩进（回车按块结构缩进）、`Ctrl+/` 切换注释、
+  `Ctrl+Alt+L` 按 2 空格规则重新缩进、`Ctrl+F` 查找、字号缩放
+- **问题面板**：`F5` 跑 `mobph check`，逐条列出并双击跳到出错行列
+- **一键构建**：`F7` 构建 APK、`F8` `adb install` 到手机，输出实时打进日志面板
+- 左侧项目 `.mob` 文件树、右键菜单（编辑操作 + 检查/构建/安装 + 插件片段）
+- **插件**：`~/.mobph/plugins/*.py` 与 `<项目>/.mobph/plugins/*.py`，
+  `setup(api)` 里可 `register_command` / `add_snippet` / `add_keywords` /
+  `add_completions` / `on_save`；插件出错只影响自己
+- 自带示例插件 `mobph/editor/example_plugin.py`（统计、插入页面骨架）
+
+### 环境自动安装（`mobph doctor`）
+
+- `mobph doctor`：检查 Python / JDK 17+ / Android SDK / build-tools / platform / adb
+- `mobph doctor --install`：自动下载 Temurin JDK 与 Android cmdline-tools 到
+  `~/.mobph`，再用 `sdkmanager` 装 `platform-tools`、`platforms;android-34`、
+  `build-tools;34.0.0`。**不需要管理员权限，不改系统环境变量**
+- 路径写入 `~/.mobph/config.json`，编译器的 JDK/SDK 探测会读这个文件
+- 编辑器启动时若发现环境缺失，会弹窗询问是否自动安装，进度打在输出面板
+
+### Windows 集成
+
+- `mobph setup-assoc` 现在会注册打开命令（之前只注册了图标和类型，双击没反应）：
+  双击 `.mob` 用编辑器打开（`pythonw`，不弹黑框）
+- 右键菜单：**用 Mobph 编辑器打开 / 用 Mobph 检查语法 / 用 Mobph 构建 APK**
+- 注销：`mobph setup-assoc --uninstall`
+
+### 其它
+
+- 新增 `mobph/editor/screenshot.py`：用 Win32 `PrintWindow` 把编辑器窗口渲染成 PNG
+  （只读该窗口自己的绘制结果，不截屏幕，适合写文档）
+- 编辑器测试 16 个（高亮规则、偏移换算、插件加载与容错、Tk 界面冒烟）
+
 ## 1.8.0
 
 首个公开版本。语言、编译器、工具链与演示 App 一起发布。
