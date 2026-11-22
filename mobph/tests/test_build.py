@@ -107,12 +107,14 @@ class TestGeneratedJavaCompiles(unittest.TestCase):
             # apksigner verify 能过 = 签名有效
             verify = subprocess.run(
                 [TC.apksigner, 'verify', '--print-certs', str(apk)],
-                capture_output=True, text=True,
+                capture_output=True, text=True, stdin=subprocess.DEVNULL,
                 encoding='utf-8', errors='replace')
             self.assertEqual(verify.returncode, 0,
                              f'签名校验失败\n{verify.stderr[:1200]}')
-            self.assertIn('Signer #1 certificate DN', verify.stdout,
-                          '签名信息缺失')
+            # 不同平台/版本的 apksigner 输出格式不一样：
+            # Windows 上是 "Signer #1 certificate DN:"，Linux 上是 "V3.0 Signer: certificate DN:"
+            self.assertIn('certificate DN', verify.stdout, '签名信息缺失')
+            self.assertIn('CN=Mobph Debug', verify.stdout, '不是用调试证书签的')
         finally:
             shutil.rmtree(OUT, ignore_errors=True)
 
