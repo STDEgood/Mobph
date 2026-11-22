@@ -1,0 +1,27 @@
+// Mobph 示例：多语言（strings 表 + t()）与暗色模式（is_dark）
+android app "I18nDemo"
+  title "多语言"
+
+strings zh
+  heading "你好，世界"
+  tap "点我"
+
+strings en
+  heading "Hello, World"
+  tap "Tap me"
+
+page Home
+  column fill #F2F2F7 padding 16
+
+    text "{heading}" size 22 bold color #111 align center margin 8
+    text "is_dark = {dark}" size 14 color #666 margin 8
+
+    button "{tap}" fill #007AFF textColor #FFF radius 8 padding 10 margin 8
+      when tapped
+        toast t("heading")
+
+    button "刷新文案" fill #34C759 textColor #FFF radius 8 padding 10 margin 8
+      when tapped
+        set heading = t("heading")
+        set tap = t("tap")
+        set dark = str(is_dark())

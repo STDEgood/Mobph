@@ -1,0 +1,5 @@
+export fun greeting(name)
+  return "你好，" + name
+
+export fun twice(n)
+  return n * 2

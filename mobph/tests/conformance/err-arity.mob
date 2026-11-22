@@ -1,0 +1,9 @@
+// expect error: 需要
+// 内置函数参数个数不符
+android app "ConfErrArity"
+page Home
+  column
+    set items = []
+    button "b"
+      when tapped
+        set n = len()

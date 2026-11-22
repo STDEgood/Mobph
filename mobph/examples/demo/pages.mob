@@ -1,0 +1,283 @@
+// 页面模块：被 demo.mob import（不能单独编译）
+page ListPage
+  when refresh
+    set loaded = load_list("todos.json")
+    if len(loaded) > 0
+      clear(todos)
+      for t in loaded
+        append(todos, t)
+      toast "下拉刷新：从文件读回 {loaded} 条"
+    else
+      toast "文件里还没有待办，先添加并去「设备与存储」保存一次"
+
+  column fill #F2F2F7 padding 16
+
+    text "待办清单" size 24 bold color #111 margin 8
+    text "下拉页面可以从 todos.json 重新加载" size 12 color #888 margin 4
+
+    row margin 6
+      input "要做什么？" bind newitem placeholder "输入待办" fill #FFFFFF radius 8 padding 10 weight 1
+      button "添加" fill #007AFF textColor #FFF radius 8 padding 10
+        when tapped
+          if trim(newitem) != ""
+            append(todos, trim(newitem))
+            set newitem = ""
+            toast "已添加"
+          else
+            toast "先输入内容"
+
+    text "共 {todos} 项" size 13 color #666 margin 6
+
+    for item in todos
+      card fill #FFFFFF radius 8 padding 8 margin 4
+        row
+          text "{item}" size 15 color #333 weight 1
+          button "删" fill #FF3B30 textColor #FFF radius 6 padding 6 size 12
+            when tapped
+              remove_value(todos, value)
+              toast "已删除"
+
+    row margin 8
+      button "清空" fill #FF9500 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          clear(todos)
+          toast "已清空"
+      button "返回首页" fill #5856D6 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          goto Home
+
+
+page DataPage
+  column fill #F2F2F7 padding 16
+
+    text "数据与类型" size 24 bold color #111 margin 8
+
+    card fill #FFFFFF radius 12 padding 14 margin 6
+      column
+        text "小数：{price} × {qty} = {total}" size 15 color #333 margin 4
+        text "金额：{totalmoney}" size 15 color #333 margin 4
+        text "字符串：{shout}" size 15 color #333 margin 4
+        text "列表：[{joined}]  第三项 {third}" size 15 color #333 margin 4
+        text "字典：name={pname}  keys={pkeys}" size 15 color #333 margin 4
+        text "1..10 求和 = {sum10}" size 15 color #333 margin 4
+        text "星级：{starline}" size 15 color #FF9500 margin 4
+        text "时间：{clock}" size 13 color #888 margin 4
+
+    row margin 8
+      button "算一遍" fill #007AFF textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          set price = 9.9
+          set qty = 3
+          set total = price * qty
+          set totalmoney = money(total)
+          set shout = upper(trim("  mobph  "))
+          set parts = split("a,b,c", ",")
+          set joined = join(parts, " + ")
+          set third = parts[2]
+          set person = {"name": "小明", "age": 18}
+          set pname = person["name"]
+          set pkeys = join(keys(person), ",")
+          set sum10 = sum_to(10)
+          set starline = rating(5)
+          set clock = now()
+          toast "算完了"
+      button "返回" fill #5856D6 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          goto Home
+
+
+page NetPage
+  column fill #F2F2F7 padding 16
+
+    text "网络" size 24 bold color #111 margin 8
+    text "{netstatus}" size 13 color #666 margin 6
+
+    card fill #FFFFFF radius 12 padding 14 margin 6
+      column
+        text "{quote}" size 17 bold color #333 margin 4
+        text "—— {author}" size 14 color #666 margin 4
+
+    row margin 6
+      button "GET 一言" fill #007AFF textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          try
+            set netstatus = "请求中…"
+            set raw = await get "https://v1.hitokoto.cn/"
+            set quote = json_get(raw, "hitokoto")
+            set author = json_get(raw, "from")
+            set netstatus = "成功（点击可比较 POST）"
+            toast "拿到一言"
+          catch err
+            set netstatus = "失败：" + err
+
+      button "POST 演示" fill #5856D6 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          try
+            set body = "hello-from-mobph"
+            set resp = await post "https://httpbin.org/post" body body header "Content-Type" "text/plain"
+            set netstatus = "POST 成功，返回前 60 字：" + substring(resp, 0, 60)
+          catch err
+            set netstatus = "POST 失败：" + err
+
+    button "JSON 数组解析" fill #34C759 textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        set tags = json_list("[\"甲\",\"乙\",\"丙\"]", "")
+        set netstatus = "本地数组 " + str(len(tags)) + " 项，第一项 " + tags[0]
+        log("json_list 结果长度 " + str(len(tags)))
+
+    button "返回首页" fill #FF3B30 textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        goto Home
+
+
+page SysPage
+  column fill #F2F2F7 padding 16
+
+    text "系统能力" size 24 bold color #111 margin 8
+    text "{sysstatus}" size 13 color #666 margin 6
+
+    image src "{photo}" width 220 height 220 scale crop radius 12 margin 8
+
+    row margin 6
+      button "相册选图" fill #007AFF textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          set ok = permission("storage")
+          if ok
+            set photo = pick_image()
+            if photo != ""
+              set sysstatus = "已从相册选择"
+            else
+              set sysstatus = "取消了选择"
+          else
+            set sysstatus = "没有相册权限"
+      button "拍照" fill #5856D6 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          set ok = permission("camera")
+          if ok
+            set shot = take_photo()
+            if shot != ""
+              set photo = shot
+              set sysstatus = "已拍照（缩略图）"
+            else
+              set sysstatus = "取消了拍照"
+          else
+            set sysstatus = "没有相机权限"
+
+    button "发一条通知" fill #34C759 textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        set ok = permission("notification")
+        if ok
+          notify("Mobph 演示", "这是一条来自 Mobph 的通知")
+          set sysstatus = "已发送通知（看通知栏）"
+        else
+          set sysstatus = "通知权限被拒绝"
+
+    button "当前是否深色模式" fill #FF9500 textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        if is_dark()
+          set sysstatus = "系统是深色模式"
+        else
+          set sysstatus = "系统是浅色模式"
+
+    button "返回首页" fill #FF3B30 textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        goto Home
+
+
+page TypesPage
+  column fill #F2F2F7 padding 16
+
+    text "用户定义类型" size 24 bold color #111 margin 8
+    text "{typemsg}" size 13 color #666 margin 6
+
+    card fill #FFFFFF radius 12 padding 14 margin 6
+      column
+        text "订单：{orderline}" size 15 color #333 margin 4
+        text "客户：{customerline}" size 15 color #333 margin 4
+        text "打印对象：{objdump}" size 13 color #888 margin 4
+
+    button "建两个对象" fill #007AFF textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        set order1 = Order { id: "A1001", amount: 99.5, paid: false }
+        set buyer = Person { name: "小红", age: 28, vip: true }
+        set orderline = order1.id + " / " + money(order1.amount) + " / 已付 " + str(order1.paid)
+        set customerline = buyer.name + "（" + str(buyer.age) + " 岁）"
+        set objdump = str(order1)
+        set typemsg = "字段有类型：amount 小数、age 整数、paid 布尔"
+
+    button "改字段" fill #34C759 textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        set order1.amount = order1.amount * 2
+        set order1.paid = true
+        set orderline = order1.id + " / " + money(order1.amount) + " / 已付 " + str(order1.paid)
+        set objdump = str(order1)
+        set typemsg = "已改字段：金额翻倍、标记已付"
+
+    button "返回首页" fill #FF3B30 textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        goto Home
+
+
+page LibPage
+  column fill #F2F2F7 padding 16
+
+    text "标准库" size 24 bold color #111 margin 8
+    text "{libmsg}" size 13 color #666 margin 6
+
+    card fill #FFFFFF radius 12 padding 14 margin 6
+      column
+        text "{reout}" size 14 color #333 margin 4
+        text "{sortout}" size 14 color #333 margin 4
+        text "{dateout}" size 14 color #333 margin 4
+        text "{fileout}" size 14 color #888 margin 4
+
+    button "跑一遍标准库" fill #007AFF textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        set source = "订单 A1001 金额 99 元，订单 B2002 金额 12 元"
+        set nums = regex_all(source, "[0-9]+")
+        set reout = "正则找到 " + str(len(nums)) + " 个数字：" + join(nums, ",") + "；脱敏后：" + regex_replace(source, "[0-9]+", "***")
+
+        set fruits = ["banana", "apple", "cherry"]
+        sort(fruits)
+        set sortout = "排序：" + join(fruits, " < ") + "；求和：" + str(sum([3, 4.5, 2]))
+
+        set ms = now_ms()
+        set dateout = "时间：" + format_date(ms, "yyyy-MM-dd HH:mm") + "；月份 " + str(date_part(ms, "month")) + "；URL 编码 " + url_encode("中文 空格")
+
+        set wrote = write_file("demo.txt", "hello mobph|second line")
+        set back = read_file("demo.txt")
+        set fileout = "文件写入 " + str(wrote) + "，读回 " + str(len(back)) + " 字符：" + replace(back, "|", " / ")
+        set libmsg = "正则、排序、日期、文件都跑通了"
+
+    button "返回首页" fill #FF3B30 textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        goto Home
+
+
+page SettingsPage
+  column fill #F2F2F7 padding 16
+
+    text "设置" size 24 bold color #111 margin 8
+
+    card fill #FFFFFF radius 12 padding 14 margin 6
+      column
+        switch "接收通知" bind notify_on margin 6
+          when changed
+            toast "通知开关：{value}"
+        checkbox "同意条款" bind agreed margin 6
+        divider color #E0E0E0 thickness 1 margin 8
+        input "昵称" bind nickname placeholder "输入昵称" fill #F5F5F5 radius 8 padding 10 margin 6
+          when changed
+            set nickname = value
+          when focus
+            toast "开始输入昵称"
+          when blur
+            toast "昵称输入结束"
+        input "密码" bind pwd password fill #F5F5F5 radius 8 padding 10 margin 6
+        text "昵称：{nickname}" size 14 color #333 margin 6
+        text "已持久化：开关 {notify_on}，条款 {agreed}" size 13 color #888 margin 6
+
+    button "保存并返回" fill #007AFF textColor #FFF radius 10 padding 12 margin 8
+      when tapped
+        toast "已保存（重启 App 后这些值还在）"
+        goto Home

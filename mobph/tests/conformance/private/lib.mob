@@ -1,0 +1,6 @@
+// 模块文件：hidden 没有 export，所以外部不能用
+fun hidden()
+  return "secret"
+
+export fun visible()
+  return hidden()

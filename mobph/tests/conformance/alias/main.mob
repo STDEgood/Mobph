@@ -1,0 +1,16 @@
+// expect: ok
+// 命名空间：import "x" as ns + ns.fun() 限定调用
+android app "ConfAlias"
+  title "别名"
+
+import "lib.mob" as util
+
+page Home
+  column padding 16
+    set msg = ""
+
+    text "{msg}"
+
+    button "调用"
+      when tapped
+        set msg = util.greeting("mobph") + " / " + str(util.twice(3))

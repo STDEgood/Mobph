@@ -1,0 +1,37 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/lib/
+dist/*.whl
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- 构建产物（mobph build 的默认工作目录）----
+build/
+dist/
+*.apk
+*.idsig
+*.aab
+
+# ---- 测试与临时目录 ----
+.test-build-out/
+.tc/
+.tmp*/
+*.log
+
+# ---- 崩溃转储 ----
+crash.txt
+*.dmp
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

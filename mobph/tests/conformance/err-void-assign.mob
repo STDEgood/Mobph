@@ -1,0 +1,9 @@
+// expect error: 没有返回值
+// void 表达式不能赋值
+android app "ConfErrVoid"
+page Home
+  column
+    set items = []
+    button "b"
+      when tapped
+        set n = append(items, 1)

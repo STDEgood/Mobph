@@ -1,0 +1,85 @@
+// Mobph 示例：语言能力演示（小数 / 字符串函数 / 列表 / while / 随机 / 时间 / JSON 列表）
+android app "LangDemo"
+  title "语言能力"
+
+page Home
+  column fill #F2F2F7 padding 16
+
+    text "语言能力" size 22 bold color #111 align center margin 8
+
+    card fill #FFFFFF radius 12 padding 12 margin 8
+      column
+        text "金额：{total} 元" size 16 color #333 margin 4
+        text "大写：{words}" size 16 color #333 margin 4
+        text "拼接：{joined}" size 16 color #333 margin 4
+        text "第三项：{third}" size 16 color #333 margin 4
+        text "时间：{clock}" size 14 color #666 margin 4
+
+    row margin 8
+      button "算一算" fill #007AFF textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          set price = 9.9
+          set qty = 3
+          set total = price * qty
+          set raw = "  mobph language  "
+          set words = upper(trim(raw))
+          set parts = split("a,b,c", ",")
+          set joined = join(parts, " + ")
+          set third = parts[2]
+          set clock = now()
+          toast "算好了"
+
+      button "求和" fill #34C759 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          set i = 0
+          set sum = 0
+          while i < 10
+            set i = i + 1
+            set sum = sum + i
+          toast "1 到 10 的和是 {sum}"
+
+    row margin 8
+      button "猜数字" fill #FF9500 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          set target = random(100) + 1
+          toast "我想了一个 1-100 的数：{target}"
+
+      button "JSON 列表" fill #AF52DE textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          set data = "[7, 8, 9]"
+          set nums = json_list(data, "")
+          set first = nums[0]
+          set n = len(nums)
+          toast "共 {n} 项，第一项 {first}"
+
+    card fill #FFFFFF radius 12 padding 12 margin 8
+      column
+        text "类型转换：{converted}" size 14 color #333 margin 4
+        text "查找位置：{pos}" size 14 color #333 margin 4
+        text "包含判断：{has}" size 14 color #333 margin 4
+
+    button "转换演示" fill #007AFF textColor #FFF radius 8 padding 10 margin 8
+      when tapped
+        set rawtext = "42.5"
+        set converted = str(num(rawtext) * 2)
+        set pos = index_of("hello world", "world")
+        set has = contains("hello world", "mobph")
+        toast "转换完成"
+
+    button "联网（失败可捕获）" fill #FF3B30 textColor #FFF radius 8 padding 10 margin 8
+      when tapped
+        try
+          set remote = await get "https://v1.hitokoto.cn/"
+          set hit = json_get(remote, "hitokoto")
+          toast "拿到：{hit}"
+        catch err
+          toast "失败了：{err}"
+
+    button "POST 演示" fill #5856D6 textColor #FFF radius 8 padding 10 margin 8
+      when tapped
+        try
+          set payload = "{\"q\":\"mobph\"}"
+          set resp = await post "https://httpbin.org/post" body payload header "Accept" "application/json"
+          toast "返回：{resp}"
+        catch err
+          toast "POST 失败：{err}"

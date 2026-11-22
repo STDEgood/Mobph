@@ -1,0 +1,12 @@
+# 统一换行符：仓库里用 LF，检出不强行转换（Python 与 .mob 都按 LF 处理）
+* text=auto eol=lf
+
+# Windows 批处理必须保持 CRLF，否则 cmd 解析异常
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制
+*.png binary
+*.ico binary
+*.keystore binary
+*.apk binary

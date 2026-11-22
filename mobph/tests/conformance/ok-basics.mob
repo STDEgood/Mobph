@@ -1,0 +1,26 @@
+// expect: ok
+// 基础：组件、前导变量、事件、模板、条件
+android app "ConfBasics"
+  title "一致性用例"
+
+page Home
+  column fill #F2F2F7 padding 16
+    set greeting = "你好"
+    set count = 0
+
+    text "Mobph" size 24 bold color #111 align center margin 8
+    text "{greeting}，共 {count} 次" size 15 color #666 margin 4
+
+    card fill #FFFFFF radius 12 padding 12 margin 6
+      column
+        row
+          text "{count}" size 30 bold color #007AFF align center weight 1
+        button "加一" fill #007AFF textColor #FFF radius 8 padding 10
+          when tapped
+            set count = count + 1
+            if count >= 3
+              toast "已经 {count} 次了"
+            else
+              toast "继续"
+          when longpress
+            set count = 0

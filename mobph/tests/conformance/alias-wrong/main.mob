@@ -1,0 +1,13 @@
+// expect error: 不在模块
+// 用 A 模块的别名调 B 模块的函数
+android app "ConfAliasWrong"
+  title "别名"
+
+import "lib.mob" as util
+import "math.mob" as m
+
+page Home
+  column
+    button "b"
+      when tapped
+        set n = util.add(1, 2)

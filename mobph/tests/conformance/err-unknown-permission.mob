@@ -1,0 +1,8 @@
+// expect error: 未知权限
+// permission 只接受已知权限名
+android app "ConfErrPerm"
+page Home
+  column
+    button "b"
+      when tapped
+        set ok = permission("bogus")

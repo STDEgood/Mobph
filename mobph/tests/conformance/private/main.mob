@@ -1,0 +1,12 @@
+// expect error: 私有
+// 模块里没 export 的函数不能跨文件使用
+android app "ConfErrPrivate"
+  title "私有"
+
+import "lib.mob"
+
+page Home
+  column
+    button "b"
+      when tapped
+        set n = hidden()

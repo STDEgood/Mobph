@@ -1,0 +1,8 @@
+// 被 import 的模块：可以放页面
+page Detail
+  column fill #FFFFFF padding 16
+    text "详情页" size 24 bold color #111 margin 16
+    text "这个页面来自被 import 的模块" size 16 color #666 margin 8
+    button "返回" fill #FF3B30 textColor #FFF radius 8 padding 10 margin 8
+      when tapped
+        goto Home

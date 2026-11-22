@@ -1,0 +1,8 @@
+// expect error: 关键字
+// 关键字不能当变量名
+android app "ConfErrKeyword"
+page Home
+  column
+    button "b"
+      when tapped
+        set text = 1

@@ -1,0 +1,49 @@
+android app "ShowcaseApp"
+  title "Mobph 组件演示"
+
+page Home
+  column fill #F2F2F7 padding 16
+
+    text "组件演示" size 28 bold color #000 margin 8
+    text "Mobph UI Component Showcase" size 14 color #666 margin 8
+
+    card fill #FFFFFF radius 12 padding 16 margin 8 shadow 4
+      column
+        text "登录" size 20 bold color #000 margin 8
+        input "请输入用户名" fill #F5F5F5 radius 8 padding 12 margin 8 size 16
+          when changed
+            set username = value
+        input "请输入密码" fill #F5F5F5 radius 8 padding 12 margin 8 size 16 password
+          when changed
+            set password = value
+        text "用户名：{username}" size 14 color #333 margin 8
+        button "登录" fill #007AFF textColor #FFF radius 8 padding 14 margin 8 size 16
+          when tapped
+            toast "欢迎，{username}！"
+          when longpress
+            toast "别按那么久啦"
+
+    card fill #FFFFFF radius 12 padding 16 margin 8 shadow 4
+      column
+        text "设置" size 20 bold color #000 margin 8
+        divider color #E0E0E0 thickness 1 margin 8
+        switch "接收通知" bind notify margin 8
+          when changed
+            toast "通知：{value}"
+        divider color #E0E0E0 thickness 1 margin 8
+        checkbox "同意条款" bind agreed margin 8
+          when changed
+            toast "条款：{value}"
+
+    card fill #FFFFFF radius 12 padding 16 margin 8 shadow 4
+      column
+        text "计数器" size 20 bold color #000 margin 8
+        text "当前计数：{count}" size 32 bold color #007AFF margin 8
+        row margin 8
+          button "减 1" fill #FF3B30 textColor #FFF radius 8 padding 12 margin 4 size 16
+            when tapped
+              set count = count - 1
+          button "加 1" fill #34C759 textColor #FFF radius 8 padding 12 margin 4 size 16
+            when tapped
+              set count = count + 1
+          spacer

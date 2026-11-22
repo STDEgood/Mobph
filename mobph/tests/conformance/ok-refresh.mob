@@ -1,0 +1,18 @@
+// expect: ok
+// 下拉刷新：页面级 when refresh
+android app "ConfRefresh"
+  title "刷新"
+
+page Home
+  when refresh
+    set items = load_list("feed.json")
+    set times = times + 1
+
+  column padding 16
+    set items = []
+    set times = 0
+
+    text "已刷新 {times} 次" size 16 bold
+    for it in items
+      card fill #FFFFFF radius 8 padding 10 margin 4
+        text "{it}"

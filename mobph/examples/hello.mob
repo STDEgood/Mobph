@@ -1,0 +1,25 @@
+// Mobph 示例：带图标
+android app "HelloMobph"
+  icon  "assets/icon.png"
+  title "Hello Mobph"
+
+page Home
+  column fill #F2F2F7 padding 24
+    text "Hello Mobph" size 32 bold color #000 margin 20
+    button "点击我" fill #007AFF textColor #FFF radius 12 padding 16
+      when tapped
+        toast "你好，世界！"
+        set count = count + 1
+        goto Detail
+    text "计数：{count}" size 18 color #333 margin 20
+
+page Detail
+  column fill #FFFFFF padding 24
+    text "详情页" size 28 bold color #000 margin 20
+    button "返回" fill #FF3B30 textColor #FFF radius 12 padding 16
+      when tapped
+        if count > 3
+          toast "你已经点了很多次了"
+        else
+          toast "继续点吧"
+        goto Home

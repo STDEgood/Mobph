@@ -1,0 +1,30 @@
+// expect: ok
+// 函数：参数、返回值、局部变量、参数类型由调用回填
+android app "ConfFunc"
+  title "函数"
+
+fun add(a, b)
+  return a + b
+
+fun is_adult(age)
+  if age >= 18
+    return "成年人"
+  return "未成年"
+
+fun label(n)
+  return "[" + str(n) + "]"
+
+page Home
+  column padding 16
+    set sum = 0
+    set who = ""
+
+    text "{sum} / {who}"
+
+    button "算"
+      when tapped
+        set sum = add(2, 3)
+        set who = is_adult(20)
+        set text_a = label(7)
+        set text_b = label(1.5)
+        toast "{text_a}{text_b}"

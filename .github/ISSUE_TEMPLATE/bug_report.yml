@@ -1,0 +1,72 @@
+name: Bug 报告
+description: 报告编译错误、生成的 APK 有问题，或运行时表现异常
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢反馈！请尽量给出**最小复现**，这样定位会快很多。
+
+        > 真机行为（权限、相机、通知、下拉刷新、定时器）的报告尤其有价值——
+        > 这是目前项目最大的测试空白。
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 现象 + 你期望的结果
+      placeholder: 执行 mobph build 时报错…… / 生成的 App 点了按钮没反应……
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: 最小复现
+      description: 能复现问题的最小 `.mob` 文件（可以只留几行）
+      render: mobph
+      placeholder: |
+        android app "T"
+        page Home
+          column
+            button "b"
+              when tapped
+                toast "hi"
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: 完整输出
+      description: `mobph check` / `mobph build` 的输出，或 `adb logcat -s Mobph` 的日志
+      render: text
+    validations:
+      required: false
+
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      description: Python 版本、Java 版本、Android SDK / build-tools 版本、系统
+      placeholder: Windows 11 / Python 3.12 / JDK 17.0.20 / build-tools 36.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: 设备（涉及运行时问题时填）
+      placeholder: Pixel 7 / Android 14
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自查
+      options:
+        - label: 我已经在最新版本上确认过这个问题
+          required: true
+        - label: 我搜过现有 issue，没有重复
+          required: true

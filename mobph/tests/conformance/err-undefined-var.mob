@@ -1,0 +1,6 @@
+// expect error: 未定义
+// 使用未定义的变量必须报错
+android app "ConfErrUndef"
+page Home
+  column
+    text "{nope}"

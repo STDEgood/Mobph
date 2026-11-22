@@ -1,0 +1,15 @@
+// expect: ok
+// scroll 嵌套滚动容器
+android app "ConfScroll"
+  title "滚动容器"
+
+page Home
+  column padding 16
+    text "外面这层是页面本身的滚动" size 14
+
+    scroll height 220 fill #FFFFFF padding 8
+      for i in items
+        card fill #F2F2F7 radius 6 padding 10 margin 3
+          text "{i}"
+
+    text "上面的区域自己也能滚" size 12 color #888

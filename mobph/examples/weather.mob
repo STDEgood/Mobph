@@ -1,0 +1,36 @@
+// Mobph 示例：用 json_get 从 JSON 里取值（一言 API）
+//
+// 路径规则：用 . 分隔层级，数组用数字下标
+//   json_get(data, "hitokoto")                     取顶层字段
+//   json_get(data, "location.city")                取嵌套对象
+//   json_get(data, "current_condition.0.temp_C")   取数组第 0 个元素
+//   json_get(data, "a.b.0.c")                      嵌套 + 数组任意组合
+//
+// 行为：路径不存在 → ""；data 不是合法 JSON → ""；
+//       数字/布尔结果统一转成字符串（true / false）
+
+android app "HitokotoApp"
+  title "一言"
+
+page Home
+  column fill #F2F2F7 padding 16
+
+    text "一言" size 28 bold color #000 margin 16
+    text "点「换一句」，从 v1.hitokoto.cn 取一句话" size 14 color #666 margin 8
+
+    card fill #FFFFFF radius 12 padding 16 margin 8
+      column
+        text "「{quote}」" size 18 bold color #333 margin 8
+        text "—— {author}" size 14 color #666 margin 8
+
+    row margin 8
+      button "换一句" fill #007AFF textColor #FFF radius 8 padding 12
+        when tapped
+          set status = "请求中..."
+          set data = await get "https://v1.hitokoto.cn/"
+          set quote = json_get(data, "hitokoto")
+          set author = json_get(data, "from")
+          set status = "完成"
+          toast "{quote} —— {author}"
+
+    text "{status}" size 12 color #999 margin 8

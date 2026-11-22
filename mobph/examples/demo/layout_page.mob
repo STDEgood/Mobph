@@ -1,0 +1,50 @@
+page LayoutPage
+  column fill #F2F2F7 padding 16
+
+    text "布局与导航" size 24 bold color #111 margin 8
+    text "{gridmsg}" size 13 color #666 margin 6
+    text "现在时间：{clock}" size 13 color #007AFF margin 4
+    text "（这一行挂了 every 1000 的定时器）" size 10 color #999 margin 2
+
+    grid columns 3 fill #FFFFFF padding 8 margin 6
+      card fill #FFE5E5 radius 8 padding 14 margin 4
+        text "待办" size 13 color #333 align center
+      card fill #E5F0FF radius 8 padding 14 margin 4
+        text "数据" size 13 color #333 align center
+      card fill #E8FFE5 radius 8 padding 14 margin 4
+        text "网络" size 13 color #333 align center
+      card fill #FFF6E5 radius 8 padding 14 margin 4
+        text "类型" size 13 color #333 align center
+      card fill #F0E5FF radius 8 padding 14 margin 4
+        text "系统" size 13 color #333 align center
+      card fill #E5FFFA radius 8 padding 14 margin 4
+        text "存储" size 13 color #333 align center
+
+    grid columns 4 margin 6
+      button "1" fill #007AFF textColor #FFF radius 6 padding 10
+        when tapped
+          set gridmsg = "网格第 1 格的按钮被点了"
+      button "2" fill #34C759 textColor #FFF radius 6 padding 10
+        when tapped
+          set gridmsg = "网格第 2 格的按钮被点了"
+      button "3" fill #FF9500 textColor #FFF radius 6 padding 10
+        when tapped
+          set gridmsg = "网格第 3 格的按钮被点了"
+      button "4" fill #FF2D55 textColor #FFF radius 6 padding 10
+        when tapped
+          set gridmsg = "网格第 4 格的按钮被点了"
+
+    text "网格里的组件是普通组件，事件照常工作" size 11 color #999 align center margin 6
+
+    text "占位" size 1 every 1000
+      when tick
+        set clock = now()
+
+    button "返回首页" fill #5856D6 textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        goto Home
+
+    tabbar fill #FFFFFF height 56 borderColor #E0E0E0
+      tab "首页" go Home
+      tab "待办" go ListPage
+      tab "布局" go LayoutPage

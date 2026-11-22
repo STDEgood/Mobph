@@ -1,0 +1,6 @@
+// expect error: 只能放在 tabbar
+// tab 不能直接放在页面/其他容器里
+android app "ConfTabOutside"
+page Home
+  column
+    tab "首页" go Home

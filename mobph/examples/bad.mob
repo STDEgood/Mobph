@@ -1,0 +1,11 @@
+// 故意写错的示例：用来演示诊断信息
+android app "BadExample"
+  title "错误示范"
+
+page Home
+  column fill #F2F2F7
+    text "计数 {counter}" size 32 color #FF0000
+    button "点"
+      when exploded
+        goto Nowhere
+        set x = y + 1

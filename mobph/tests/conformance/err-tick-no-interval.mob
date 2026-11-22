@@ -1,0 +1,9 @@
+// expect error: every
+// when tick 必须配 every 或 after
+android app "ConfTick"
+page Home
+  column
+    set n = 0
+    text "x"
+      when tick
+        set n = n + 1

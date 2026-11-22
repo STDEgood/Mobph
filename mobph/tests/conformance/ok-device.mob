@@ -1,0 +1,35 @@
+// expect: ok
+// 结构化持久化 + 设备能力
+android app "ConfDevice"
+  title "设备与存储"
+
+type Item
+  name string
+  count int
+
+page Home
+  column padding 16
+    set info = ""
+
+    text "{info}"
+
+    button "存列表"
+      when tapped
+        set list = [Item { name: "a", count: 1 }]
+        set ok = save_json("items.json", list)
+        set back = load_list("items.json")
+        set info = str(ok) + str(len(back))
+
+    button "存字典"
+      when tapped
+        save_json("cfg.json", {"theme": "dark"})
+        set cfg = load_map("cfg.json")
+        set info = cfg["theme"]
+
+    button "设备"
+      when tapped
+        vibrate(30)
+        clipboard_copy("mobph")
+        set info = clipboard_paste()
+        share("分享内容")
+        open_url("https://example.com")

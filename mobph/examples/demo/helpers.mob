@@ -1,0 +1,36 @@
+// 被主文件 import 的模块：只放 type / fun，不能单独编译
+// 没写 export 的符号是模块私有的
+export type Order
+  id string
+  amount float
+  paid bool
+
+export type Person
+  name string
+  age int
+  vip bool
+
+export fun greeting(name)
+  return "你好，" + name
+
+export fun sum_to(n)
+  set i = 0
+  set acc = 0
+  while i < n
+    set i = i + 1
+    set acc = acc + i
+  return acc
+
+export fun money(v)
+  return "¥" + str(v)
+
+// 私有函数：只有本模块能用
+fun stars(n)
+  set out = ""
+  repeat n
+    set out = out + "★"
+  return out
+
+// 导出的函数可以内部调用私有函数
+export fun rating(n)
+  return stars(n) + " " + str(n) + "/5"

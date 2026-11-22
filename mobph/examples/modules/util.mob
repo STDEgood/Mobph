@@ -1,0 +1,12 @@
+// 被 import 的模块：只放 fun，不需要平台前缀，也不能单独编译
+// 没写 export 的函数是模块私有的
+export fun greeting(name)
+  return "你好，" + name
+
+export fun sum_to(n)
+  set i = 0
+  set total = 0
+  while i < n
+    set i = i + 1
+    set total = total + i
+  return total

@@ -1,0 +1,25 @@
+// Mobph 示例：模块化（多文件编译）
+// 主文件必须有平台前缀；被 import 的文件只放 page / fun / import。
+android app "ImportDemo"
+  title "模块化示例"
+
+import "modules/util.mob"
+import "modules/detail.mob"
+
+page Home
+  column fill #F2F2F7 padding 16
+
+    text "模块化示例" size 24 bold color #111 margin 16
+    text "{message}" size 18 color #333 margin 8
+
+    row margin 8
+      button "打招呼" fill #007AFF textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          set message = greeting("Mobph")
+      button "求和 1..10" fill #34C759 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          set message = "和是 " + str(sum_to(10))
+
+    button "去详情页（来自模块）" fill #5856D6 textColor #FFF radius 8 padding 10 margin 8
+      when tapped
+        goto Detail

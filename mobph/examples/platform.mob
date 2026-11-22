@@ -1,0 +1,47 @@
+// Mobph 示例：系统能力（权限申请 / 通知 / 相册取图）
+android app "PlatformDemo"
+  title "系统能力"
+
+page Home
+  column fill #F2F2F7 padding 16
+
+    text "系统能力" size 22 bold color #111 align center margin 8
+    text "状态：{status}" size 16 color #333 margin 8
+
+    image src "{photo}" width 200 height 200 scale crop radius 12 margin 8
+
+    button "从相册选一张" fill #007AFF textColor #FFF radius 8 padding 10 margin 8
+      when tapped
+        set ok = permission("storage")
+        if ok
+          set photo = pick_image()
+          set status = "已选择：{photo}"
+        else
+          set status = "没有相册权限"
+
+    button "发一条通知" fill #34C759 textColor #FFF radius 8 padding 10 margin 8
+      when tapped
+        set ok = permission("notification")
+        if ok
+          notify("Mobph", "这是一条来自 Mobph 的通知")
+          set status = "已发送通知"
+        else
+          set status = "通知权限被拒绝"
+
+    button "申请相机权限" fill #FF9500 textColor #FFF radius 8 padding 10 margin 8
+      when tapped
+        set ok = permission("camera")
+        set status = "相机权限：" + str(ok)
+
+    button "拍一张（相机）" fill #AF52DE textColor #FFF radius 8 padding 10 margin 8
+      when tapped
+        set ok = permission("camera")
+        if ok
+          set taken = take_photo()
+          if taken != ""
+            set photo = taken
+            set status = "已拍摄"
+          else
+            set status = "取消了拍照"
+        else
+          set status = "没有相机权限"

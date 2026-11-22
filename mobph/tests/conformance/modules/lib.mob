@@ -1,0 +1,12 @@
+// 模块文件：给 modules/main.mob 用，没有 expect 头所以不会被当成独立用例
+export type Item
+  name string
+
+export fun greeting(name)
+  return "你好，" + name + suffix()
+
+export fun twice(n)
+  return n * 2
+
+fun suffix()
+  return "!"

@@ -1,0 +1,23 @@
+// expect: ok
+// 定时器：every 周期触发、after 延时一次
+android app "ConfTimer"
+  title "定时器"
+
+page Home
+  column padding 16
+    set clock = ""
+    set count = 0
+    set once = ""
+
+    text "{clock}" size 20 bold
+    text "跳了 {count} 次" size 14 color #666
+    text "{once}" size 14 color #007AFF
+
+    text "占位" size 1 every 1000
+      when tick
+        set count = count + 1
+        set clock = now()
+
+    text "占位2" size 1 after 2000
+      when tick
+        set once = "两秒到了"

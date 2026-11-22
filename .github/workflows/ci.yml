@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # 纯 Python 测试：不需要 JDK / Android SDK
+  unit:
+    name: 单元测试（${{ matrix.os }} / Python ${{ matrix.python }}）
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: 安装
+        run: pip install -e .
+
+      - name: 跑测试（不含需要 SDK 的构建测试）
+        run: >
+          python -m unittest
+          mobph.tests.test_lexer
+          mobph.tests.test_parser
+          mobph.tests.test_sema
+          mobph.tests.test_codegen
+          mobph.tests.test_lang
+          mobph.tests.test_conformance
+          mobph.tests.test_complete
+
+  # 只有词法/语法/语义/代码生成，不装 SDK
+  examples:
+    name: 全部示例通过语义检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e .
+      - name: mobph check 每个示例
+        shell: bash
+        run: |
+          set -e
+          fail=0
+          for f in mobph/examples/*.mob; do
+            if [ "$(basename "$f")" = "bad.mob" ]; then
+              # bad.mob 是故意报错的示例
+              if python -m mobph check "$f" > /dev/null 2>&1; then
+                echo "::error file=$f::bad.mob 本该报错却通过了"
+                fail=1
+              fi
+            else
+              python -m mobph check "$f" || fail=1
+            fi
+          done
+          exit $fail
+
+  # 完整构建测试：需要 JDK 17 + Android SDK（会真的产出签名 APK）
+  apk:
+    name: 构建测试（javac + APK）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: 安装构建工具
+        run: sdkmanager "build-tools;34.0.0" "platforms;android-34"
+
+      - run: pip install -e .
+
+      - name: 构建测试
+        run: python -m unittest mobph.tests.test_build
+
+      - name: 产出演示 APK
+        run: python -m mobph build app mobph/examples/demo.mob -o dist/mobph-demo.apk --version-name 1.8.0 --version-code 9
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobph-demo-apk
+          path: dist/mobph-demo.apk
+          if-no-files-found: error

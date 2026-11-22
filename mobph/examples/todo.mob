@@ -1,0 +1,23 @@
+android app "TodoList"
+  title "待办清单"
+
+page Home
+  column fill #F2F2F7 padding 16
+
+    text "我的待办" size 28 bold color #000 margin 16
+
+    row margin 8
+      input "输入新任务" bind task fill #FFFFFF radius 8 padding 12 weight 1
+      button "添加" fill #007AFF textColor #FFF radius 8 padding 12
+        when tapped
+          if task != ""
+            append todos, task
+            set task = ""
+            toast "已添加"
+
+    column
+      for item in todos
+        card fill #FFFFFF radius 8 padding 12 margin 8
+          text "{item}" size 16 color #333
+
+    text "共 {todos} 条" size 14 color #666 margin 16

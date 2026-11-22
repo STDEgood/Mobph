@@ -1,0 +1,28 @@
+// expect: ok
+// 网络与异常：get/post、body/header、try-catch、await 可省略
+android app "ConfNet"
+  title "网络"
+
+page Home
+  column padding 16
+    set status = ""
+
+    text "{status}"
+
+    button "GET"
+      when tapped
+        try
+          set raw = await get "https://example.com/a.json"
+          set name = json_get(raw, "name")
+          set status = "ok " + name
+        catch err
+          set status = "fail " + err
+
+    button "POST"
+      when tapped
+        try
+          set body = "a=1&b=2"
+          set resp = await post "https://example.com/p" body body header "Content-Type" "application/x-www-form-urlencoded"
+          set status = "posted " + str(len(resp))
+        catch err
+          set status = err

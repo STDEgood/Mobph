@@ -1,0 +1,8 @@
+// expect error: 未知类型
+// 使用未声明的 type
+android app "ConfErrType"
+page Home
+  column
+    button "b"
+      when tapped
+        set o = Nope { a: "x" }

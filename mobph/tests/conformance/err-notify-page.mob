@@ -1,0 +1,8 @@
+// expect error: 不存在
+// notify 第三个参数必须是已存在的页面
+android app "ConfNotifyPage"
+page Home
+  column
+    button "b"
+      when tapped
+        notify("标题", "内容", "NoSuchPage")

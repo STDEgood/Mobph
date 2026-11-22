@@ -1,0 +1,38 @@
+// Mobph 示例：登录流程（多页面 + 条件判断 + 跳转）
+android app "Try1"
+  title "登录"
+
+page Login
+  column fill #F2F2F7 padding 16
+
+    text "登录" size 28 bold color #000 margin 16
+
+    input "用户名" bind username fill #FFFFFF radius 8 padding 12 margin 8
+    checkbox "同意条款" bind agreed margin 8
+
+    button "登录" fill #007AFF textColor #FFF radius 8 padding 12 margin 8
+      when tapped
+        if username == "admin"
+          toast "欢迎管理员"
+        else
+          if username == ""
+            toast "请输入用户名"
+          else
+            set greeting = "你好，" + username
+            toast greeting
+
+        if agreed
+          toast "已同意条款"
+        else
+          toast "请先同意条款"
+
+        if username != "" and agreed
+          goto Detail
+
+page Detail
+  column fill #FFFFFF padding 16
+    text "登录成功" size 32 bold color #000 margin 16
+    text "用户：{username}" size 18 color #333 margin 8
+    button "返回" fill #FF3B30 textColor #FFF radius 8 padding 12 margin 8
+      when tapped
+        goto Login

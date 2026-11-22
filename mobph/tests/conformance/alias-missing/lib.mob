@@ -1,0 +1,2 @@
+export fun greeting(name)
+  return "你好，" + name

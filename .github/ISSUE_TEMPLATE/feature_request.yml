@@ -1,0 +1,53 @@
+name: 功能建议
+description: 提议新的语法、组件、属性、内置函数或平台能力
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mobph 的定位是**Android 应用垂直语言**，判断要不要加一个特性的标准是：
+        它是否让"写一个能上架的移动 App"更直接。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想解决什么问题
+      description: 描述场景，而不是先给方案
+      placeholder: 我想做一个带搜索框的列表页，现在只能……
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你希望的写法
+      description: 直接写你理想中的 `.mob` 代码
+      render: mobph
+      placeholder: |
+        input "搜索" bind keyword
+          when changed
+            set visible = filter(items, keyword)
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternative
+    attributes:
+      label: 现在的替代做法
+      description: 目前你怎么绕过这个限制
+    validations:
+      required: false
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 属于哪一类
+      options:
+        - 语法 / 类型系统
+        - 组件 / 属性 / 事件
+        - 内置函数（标准库）
+        - Android 平台能力
+        - 工具链（命令行 / 编辑器 / 构建）
+        - 文档
+    validations:
+      required: true

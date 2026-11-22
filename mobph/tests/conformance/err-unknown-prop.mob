@@ -1,0 +1,6 @@
+// expect error: 属性
+// 组件不支持该属性
+android app "ConfErrProp"
+page Home
+  column
+    text "x" bogus 1

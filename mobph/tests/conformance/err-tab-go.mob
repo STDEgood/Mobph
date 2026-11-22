@@ -1,0 +1,8 @@
+// expect error: 不存在的页面
+// tab 的 go 必须指向真实页面
+android app "ConfTabGo"
+page Home
+  column
+    tabbar
+      tab "首页" go Home
+      tab "不存在" go NoSuchPage

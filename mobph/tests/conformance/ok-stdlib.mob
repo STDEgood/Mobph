@@ -1,0 +1,46 @@
+// expect: ok
+// 标准库：正则、列表算法、文件、日期、URL、JSON、多语言
+android app "ConfStdlib"
+  title "标准库"
+
+strings zh
+  hello "你好"
+strings en
+  hello "Hello"
+
+page Home
+  column padding 16
+    set report = ""
+
+    text "{report}"
+
+    button "跑"
+      when tapped
+        set nums = regex_all("a1 b22 c333", "[0-9]+")
+        set masked = regex_replace("13800001111", "[0-9]", "*")
+        set hit = regex_find("abc", "b")
+        set ok = regex_match("abc", "^a")
+
+        set fruits = ["pear", "apple"]
+        sort(fruits)
+        reverse(fruits)
+        set pos = index_of_value(fruits, "pear")
+        set total = sum([1, 2.5])
+
+        set wrote = write_file("conf.txt", "line1|line2")
+        set back = read_file("conf.txt")
+        set gone = delete_file("conf.txt")
+
+        set ms = now_ms()
+        set stamp = format_date(ms, "yyyy-MM-dd")
+        set parsed = parse_date("2024-01-02", "yyyy-MM-dd")
+        set year = date_part(parsed, "year")
+
+        set enc = url_encode("中文 空格")
+        set dec = url_decode(enc)
+        http_timeout(8000)
+
+        set data = json_get("{\"a\":1}", "a")
+        set list2 = json_list("[1,2]", "")
+
+        set report = str(len(nums)) + masked + hit + str(ok) + str(pos) + str(total) + str(wrote) + str(gone) + stamp + str(year) + dec + data + str(len(list2)) + str(len(back)) + t("hello")

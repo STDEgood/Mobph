@@ -1,0 +1,12 @@
+// expect error: 未知模块别名
+// 没用 as 引入就想用限定调用
+android app "ConfAliasMissing"
+  title "别名"
+
+import "lib.mob"
+
+page Home
+  column
+    button "b"
+      when tapped
+        set n = util.greeting("x")

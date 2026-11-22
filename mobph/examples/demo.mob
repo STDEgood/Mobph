@@ -1,0 +1,129 @@
+// Mobph 全功能演示：一个 App 覆盖当前所有语言能力
+// 编译：python -m mobph build app examples/demo.mob -o build/demo.apk
+android app "MobphDemo"
+  title "Mobph 演示"
+
+strings zh
+  hello "你好，世界！"
+  counter "计数器"
+  lang "切换语言（中/英）"
+  listpage "待办列表"
+  datapage "数据与类型"
+  typepage "自定义类型"
+  netpage "网络请求"
+  syspage "系统能力"
+  libpage "标准库"
+  devpage "设备与存储"
+  layoutpage "布局导航"
+  settings "设置"
+
+strings en
+  hello "Hello, World!"
+  counter "Counter"
+  lang "Switch language"
+  listpage "Todo list"
+  datapage "Data & types"
+  typepage "Custom types"
+  netpage "Network"
+  syspage "System"
+  libpage "Stdlib"
+  devpage "Device & storage"
+  layoutpage "Layout"
+  settings "Settings"
+
+import "demo/helpers.mob"
+import "demo/pages.mob"
+import "demo/device_page.mob"
+import "demo/layout_page.mob"
+
+page Home
+  column fill #F2F2F7 padding 16
+
+    text "Mobph 全功能演示" size 26 bold color #111 align center margin 8
+      when appear
+        set greeting = t("hello")
+        set label_counter = t("counter")
+        set label_lang = t("lang")
+        set label_list = t("listpage")
+        set label_data = t("datapage")
+        set label_types = t("typepage")
+        set label_net = t("netpage")
+        set label_sys = t("syspage")
+        set label_lib = t("libpage")
+        set label_device = t("devpage")
+        set label_layout = t("layoutpage")
+        set label_settings = t("settings")
+        set isdark = str(is_dark())
+
+    text "{greeting}" size 16 color #007AFF align center margin 4
+    text "深色模式：{isdark}" size 12 color #888 align center margin 4
+
+    card fill #FFFFFF radius 12 padding 14 margin 8 shadow 4
+      column
+        text "{label_counter}" size 16 bold color #333 align center margin 4
+        row margin 6
+          button "－" fill #FF3B30 textColor #FFF radius 8 padding 10 width 64 size 18
+            when tapped
+              set counter = counter - 1
+          text "{counter}" size 30 bold color #007AFF align center weight 1
+          button "＋" fill #34C759 textColor #FFF radius 8 padding 10 width 64 size 18
+            when tapped
+              set counter = counter + 1
+        text "长按这张卡片可以归零" size 11 color #999 align center margin 2
+      when longpress
+        set counter = 0
+        toast "已归零"
+
+    button "{label_lang}" fill #007AFF textColor #FFF radius 10 padding 12 margin 6
+      when tapped
+        set greeting = t("hello")
+        set label_counter = t("counter")
+        set label_lang = t("lang")
+        set label_list = t("listpage")
+        set label_data = t("datapage")
+        set label_types = t("typepage")
+        set label_net = t("netpage")
+        set label_sys = t("syspage")
+        set label_lib = t("libpage")
+        set label_device = t("devpage")
+        set label_layout = t("layoutpage")
+        set label_settings = t("settings")
+        toast t("hello")
+
+    row margin 6
+      button "{label_list}" fill #5856D6 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          goto ListPage
+      button "{label_data}" fill #AF52DE textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          goto DataPage
+
+    row margin 6
+      button "{label_types}" fill #FF2D55 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          goto TypesPage
+      button "{label_net}" fill #FF9500 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          goto NetPage
+
+    row margin 6
+      button "{label_sys}" fill #34C759 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          goto SysPage
+      button "{label_lib}" fill #0A84FF textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          goto LibPage
+
+    row margin 6
+      button "{label_device}" fill #30B0C7 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          goto DevicePage
+      button "{label_layout}" fill #FF9F0A textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          goto LayoutPage
+
+    button "{label_settings}" textColor #007AFF radius 8 padding 10 margin 6
+      when tapped
+        goto SettingsPage
+
+    text "系统返回键可以回到上一页" size 11 color #999 align center margin 8

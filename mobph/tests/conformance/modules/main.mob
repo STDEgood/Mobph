@@ -1,0 +1,17 @@
+// expect: ok
+// 模块：import 模块文件，export 的符号可用，私有符号在模块内部可用
+android app "ConfModules"
+  title "模块"
+
+import "lib.mob"
+
+page Home
+  column padding 16
+    set msg = ""
+
+    text "{msg}"
+
+    button "调用"
+      when tapped
+        set item = Item { name: "x" }
+        set msg = greeting("mobph") + " / " + item.name + " / " + str(twice(2))

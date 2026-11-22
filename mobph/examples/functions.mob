@@ -1,0 +1,50 @@
+android app "FunctionsDemo"
+  title "函数演示"
+
+fun greet(name)
+  toast "你好，{name}！"
+
+fun add(a, b)
+  return a + b
+
+fun max(a, b)
+  if a > b
+    return a
+  return b
+
+fun is_adult(age)
+  return age >= 18
+
+page Home
+  column fill #F2F2F7 padding 24
+
+    text "函数演示" size 28 bold color #000 margin 16
+
+    card fill #FFFFFF radius 12 padding 16 margin 8
+      column
+        text "打招呼函数" size 16 bold color #333 margin 8
+        button "点我打招呼" fill #007AFF textColor #FFF radius 8 padding 12
+          when tapped
+            greet("小王")
+
+    card fill #FFFFFF radius 12 padding 16 margin 8
+      column
+        text "加法函数" size 16 bold color #333 margin 8
+        set a = 3
+        set b = 5
+        text "{a} + {b} = {sum}" size 20 color #000
+        button "计算" fill #34C759 textColor #FFF radius 8 padding 12
+          when tapped
+            set sum = add(a, b)
+            toast "结果是 {sum}"
+
+    card fill #FFFFFF radius 12 padding 16 margin 8
+      column
+        text "比较函数" size 16 bold color #333 margin 8
+        set x = 10
+        set y = 20
+        text "{x} 和 {y} 中更大的是 {bigger}" size 16 color #000
+        button "求最大值" fill #FF9500 textColor #FFF radius 8 padding 12
+          when tapped
+            set bigger = max(x, y)
+            toast "最大值是 {bigger}"

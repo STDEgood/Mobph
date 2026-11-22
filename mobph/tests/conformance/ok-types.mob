@@ -1,0 +1,34 @@
+// expect: ok
+// 用户定义类型：声明、字面量、字段读写、嵌套、列表里的对象
+android app "ConfTypes"
+  title "类型"
+
+type Address
+  city string
+  zip string
+
+type Customer
+  name string
+  age int
+  vip bool
+  addr Address
+
+page Home
+  column padding 16
+    set line = ""
+
+    text "{line}"
+
+    button "建对象"
+      when tapped
+        set c = Customer { name: "小明", age: 18, vip: true, addr: Address { city: "上海", zip: "200000" } }
+        set line = c.name + " / " + str(c.age) + " / " + c.addr.city
+        set c.age = c.age + 1
+        set c.vip = false
+        toast str(c)
+
+    button "列表里的对象"
+      when tapped
+        set people = [Customer { name: "A", age: 1 }, Customer { name: "B", age: 2 }]
+        for p in people
+          set line = line + p.name

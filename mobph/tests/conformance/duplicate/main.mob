@@ -1,0 +1,11 @@
+// expect error: 重复定义
+// 两个模块导出同名符号
+android app "ConfErrDup"
+  title "重名"
+
+import "a.mob"
+import "b.mob"
+
+page Home
+  column
+    text "x"

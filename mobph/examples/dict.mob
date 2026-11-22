@@ -1,0 +1,27 @@
+// Mobph 示例：字典（字面量 / 取值 / put / keys / has）
+android app "DictDemo"
+  title "字典"
+
+page Home
+  column fill #F2F2F7 padding 16
+
+    text "字典能力" size 22 bold color #111 align center margin 8
+    text "名字：{name}" size 16 color #333 margin 4
+    text "年龄：{age}" size 16 color #333 margin 4
+    text "键：{keylist}" size 14 color #666 margin 4
+
+    button "读取" fill #007AFF textColor #FFF radius 8 padding 10 margin 8
+      when tapped
+        set person = {"name": "小明", "age": 18}
+        set name = person["name"]
+        set age = person["age"]
+        set keylist = join(keys(person), ",")
+        log("读取完成：" + keylist)
+        toast "读取完成"
+
+    button "写入" fill #34C759 textColor #FFF radius 8 padding 10 margin 8
+      when tapped
+        put(person, "city", "北京")
+        set name = person["city"]
+        if has(person, "city")
+          toast "有 city 键"

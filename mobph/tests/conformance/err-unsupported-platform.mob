@@ -1,0 +1,6 @@
+// expect error: android
+// 非 android 平台目前不能编译
+windows app "ConfErrPlatform"
+page Home
+  column
+    text "x"

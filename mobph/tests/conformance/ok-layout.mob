@@ -1,0 +1,34 @@
+// expect: ok
+// 布局与形态：grid 网格 + tabbar 底部导航
+android app "ConfLayout"
+  title "布局"
+
+page Home
+  column padding 16
+    text "网格" size 20 bold margin 6
+
+    grid columns 3 fill #FFFFFF padding 8 margin 6
+      text "A" align center padding 12
+      text "B" align center padding 12
+      text "C" align center padding 12
+      text "D" align center padding 12
+      text "E" align center padding 12
+      text "F" align center padding 12
+
+    grid columns 2 margin 6
+      card fill #FFE5E5 radius 8 padding 12
+        text "卡片" align center
+      card fill #E5F0FF radius 8 padding 12
+        text "卡片" align center
+
+    tabbar fill #FFFFFF height 56
+      tab "首页" go Home
+      tab "第二页" go Second
+
+page Second
+  column padding 16
+    text "第二页" size 20 bold
+
+    tabbar fill #F2F2F7 height 56
+      tab "首页" go Home
+      tab "第二页" go Second

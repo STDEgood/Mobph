@@ -1,0 +1,21 @@
+android app "WeatherApp"
+  title "天气"
+
+page Home
+  column fill #F2F2F7 padding 16
+
+    text "今日天气" size 28 bold color #000 margin 16
+
+    card fill #FFFFFF radius 12 padding 16 margin 8
+      column
+        text "{city}" size 18 bold color #333 margin 8
+        text "{weather}" size 32 bold color #007AFF margin 8
+
+    row margin 8
+      input "城市（英文）" bind city fill #FFFFFF radius 8 padding 12 weight 1
+      button "查询" fill #007AFF textColor #FFF radius 8 padding 12
+        when tapped
+          set status = "查询中..."
+          set weather = await get "https://wttr.in/{city}?format=3"
+          set status = "完成"
+          toast "{weather}"

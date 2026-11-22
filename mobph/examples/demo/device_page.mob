@@ -1,0 +1,58 @@
+page DevicePage
+  column fill #F2F2F7 padding 16
+
+    text "设备与存储" size 24 bold color #111 margin 8
+    text "{devmsg}" size 13 color #666 margin 6
+
+    card fill #FFFFFF radius 12 padding 14 margin 6
+      column
+        text "{storeinfo}" size 14 color #333 margin 4
+        text "{devinfo}" size 14 color #333 margin 4
+
+    button "把待办存成 JSON 文件" fill #007AFF textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        set saved = save_json("todos.json", todos)
+        set reloaded = load_list("todos.json")
+        set storeinfo = "写入 " + str(saved) + "，读回 " + str(len(reloaded)) + " 条待办（换页再回来也还在）"
+        set devmsg = "待办列表已经落到应用私有目录的 todos.json"
+
+    button "读回待办" fill #34C759 textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        set loaded = load_list("todos.json")
+        if len(loaded) > 0
+          clear(todos)
+          for t in loaded
+            append(todos, t)
+          set storeinfo = "已把 " + str(len(loaded)) + " 条待办读回列表"
+        else
+          set storeinfo = "文件里还没有内容，先点上面那个按钮"
+
+    button "存一份配置" fill #5856D6 textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        save_json("settings.json", {"lang": "zh", "notify": notify_on})
+        set conf = load_map("settings.json")
+        set storeinfo = "配置读回：lang=" + conf["lang"] + "，notify=" + str(conf["notify"])
+
+    row margin 6
+      button "震动 80ms" fill #FF9500 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          vibrate(80)
+          set devinfo = "震了一下"
+      button "复制到剪贴板" fill #AF52DE textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          clipboard_copy("来自 Mobph 的文本")
+          set devinfo = "已复制，剪贴板现在是：" + clipboard_paste()
+
+    row margin 6
+      button "分享" fill #FF2D55 textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          share("我在用 Mobph 写 App，共 " + str(len(todos)) + " 条待办")
+          set devinfo = "已弹出分享面板"
+      button "打开链接" fill #0A84FF textColor #FFF radius 8 padding 10 weight 1
+        when tapped
+          open_url("https://github.com")
+          set devinfo = "已交给浏览器打开"
+
+    button "返回首页" fill #FF3B30 textColor #FFF radius 8 padding 10 margin 6
+      when tapped
+        goto Home

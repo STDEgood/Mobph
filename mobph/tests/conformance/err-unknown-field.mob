@@ -1,0 +1,10 @@
+// expect error: 没有字段
+// 对象字面量里出现不存在的字段
+android app "ConfErrField"
+type Order
+  id string
+page Home
+  column
+    button "b"
+      when tapped
+        set o = Order { nope: "x" }
