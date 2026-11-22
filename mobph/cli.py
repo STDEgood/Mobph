@@ -4,8 +4,12 @@ import argparse
 import shutil
 import subprocess
 import sys
-import winreg
 from pathlib import Path
+
+try:                       # 只有 .mob 文件关联（setup-assoc）需要，且仅 Windows 有
+    import winreg
+except ImportError:        # pragma: no cover - 非 Windows 平台
+    winreg = None
 
 from .compiler.lexer import Lexer
 from .compiler.parser import Parser

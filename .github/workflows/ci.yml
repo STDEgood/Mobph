@@ -82,9 +82,9 @@ jobs:
           java-version: '17'
 
       - uses: android-actions/setup-android@v3
-
-      - name: 安装构建工具
-        run: sdkmanager "build-tools;34.0.0" "platforms;android-34"
+        with:
+          # 明确列出要装的包：默认包列表里的 'tools' 已经下架，会直接失败
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - run: pip install -e .
 
