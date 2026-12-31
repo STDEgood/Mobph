@@ -36,6 +36,7 @@ jobs:
           mobph.tests.test_lang
           mobph.tests.test_conformance
           mobph.tests.test_complete
+          mobph.tests.test_editor_web
 
   # 只有词法/语法/语义/代码生成，不装 SDK
   examples:

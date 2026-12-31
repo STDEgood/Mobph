@@ -1,6 +1,6 @@
 [project]
 name = "mobph"
-version = "1.9.0"
+version = "1.10.0"
 description = "Mobph — 一门为 Android 而生的声明式编程语言：写 .mob，直接编译成可安装的 APK"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,6 +15,9 @@ classifiers = [
     "Natural Language :: Chinese (Simplified)",
 ]
 dependencies = []
+
+[project.optional-dependencies]
+editor = ["pywebview>=6.0"]
 
 [project.scripts]
 mobph = "mobph.cli:main"
@@ -33,4 +36,11 @@ build-backend = "setuptools.build_meta"
 include = ["mobph*"]
 
 [tool.setuptools.package-data]
-mobph = ["README.md", "SPEC.md", "debug.keystore"]
+mobph = [
+    "README.md",
+    "SPEC.md",
+    "debug.keystore",
+    "editor_web/web/*",
+    "editor_web/web/vendor/codemirror/*",
+    "editor_web/web/vendor/codemirror/addon/*/*",
+]

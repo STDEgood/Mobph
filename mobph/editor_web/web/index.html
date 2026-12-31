@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mobph 编辑器</title>
+  <link rel="icon" href="favicon.ico">
+  <script>
+    // Apply the last theme before CSS paints, avoiding a white flash on startup.
+    (function () {
+      try {
+        var t = localStorage.getItem('mobph.editor.theme');
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="vendor/codemirror/codemirror.min.css">
+  <link rel="stylesheet" href="vendor/codemirror/addon/dialog/dialog.min.css">
+  <link rel="stylesheet" href="vendor/codemirror/addon/hint/show-hint.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="loading">
+
+  <!-- inline icon sprite -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-folder-open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v1"/><path d="M3 9h18l-2 9a2 2 0 0 1-2 1.6H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4L21 15"/><path d="M21 20v-5h-5"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 24 24"><path d="m7 15 5-5 5 5"/><path d="m7 20 5-5 5 5"/><path d="m7 9 5-5 5 5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m14 6 4 4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20z"/><path d="M12 9v5M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+    <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="m14 3 7 7-3 3-7-7z"/><path d="M10 10 5 15v4h4l5-5"/><path d="m4 20 4-4"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/></symbol>
+    <symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6M9 14h6"/></symbol>
+  </svg>
+
+  <div id="loading" class="loading-screen">
+    <img src="logo.png" alt="">
+    <div class="spinner"></div>
+    <span data-i18n="app.loading">正在载入 Mobph 编辑器…</span>
+  </div>
+
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="logo.png" alt="" class="brand-logo">
+        <span class="brand-name">Mobph</span>
+      </div>
+      <nav id="menubar" class="menubar" aria-label="Main menu"></nav>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <button class="env-chip checking" id="btnEnv" type="button" data-i18n-title="top.envChecking">
+          <span class="env-dot"></span>
+          <span id="envChipText" data-i18n="top.envChecking"></span>
+        </button>
+        <button class="btn btn-ghost" id="btnCheck" type="button" data-i18n-title="menu.check">
+          <svg class="icon"><use href="#i-check"></use></svg>
+          <span data-i18n="top.check"></span>
+        </button>
+        <button class="btn btn-primary" id="btnBuild" type="button" data-i18n-title="menu.build">
+          <svg class="icon"><use href="#i-play"></use></svg>
+          <span data-i18n="top.build"></span>
+        </button>
+        <button class="icon-btn" id="btnTheme" type="button" data-i18n-title="top.theme">
+          <svg class="icon" id="themeIcon"><use href="#i-sun"></use></svg>
+        </button>
+        <button class="icon-btn lang-btn" id="btnLang" type="button" data-i18n-title="top.language">
+          <svg class="icon"><use href="#i-globe"></use></svg>
+          <span id="langShort">中</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">
+          <span class="sidebar-title" data-i18n="sidebar.explorer">资源管理器</span>
+          <div class="sidebar-actions">
+            <button class="icon-btn small" id="treeNewFile" type="button" data-i18n-title="sidebar.newFile">
+              <svg class="icon"><use href="#i-file-plus"></use></svg>
+            </button>
+            <button class="icon-btn small" id="treeNewFolder" type="button" data-i18n-title="sidebar.newFolder">
+              <svg class="icon"><use href="#i-folder-plus"></use></svg>
+            </button>
+            <button class="icon-btn small" id="treeRefresh" type="button" data-i18n-title="sidebar.refresh">
+              <svg class="icon"><use href="#i-refresh"></use></svg>
+            </button>
+            <button class="icon-btn small" id="treeCollapse" type="button" data-i18n-title="sidebar.collapse">
+              <svg class="icon"><use href="#i-collapse"></use></svg>
+            </button>
+          </div>
+        </div>
+        <div class="project-line" id="projectLine"></div>
+        <div class="tree" id="tree" role="tree"></div>
+        <button class="plugin-bar" id="pluginBar" type="button">
+          <span class="plugin-bar-left">
+            <svg class="icon"><use href="#i-plug"></use></svg>
+            <span data-i18n="sidebar.plugins">插件</span>
+          </span>
+          <span id="pluginCount" class="plugin-count"></span>
+        </button>
+      </aside>
+      <div class="splitter splitter-v" id="sidebarSplitter" role="separator"></div>
+
+      <section class="workspace" id="workspace">
+        <div class="tabbar" id="tabbar" role="tablist"></div>
+        <div class="editor-area" id="editorArea">
+          <div class="welcome" id="welcome">
+            <div class="welcome-inner">
+              <div class="welcome-main">
+                <div class="welcome-brand">
+                  <img src="logo.png" alt="">
+                  <div>
+                    <h1>Mobph</h1>
+                    <p data-i18n="app.tagline">写 .mob，直接编译成 APK</p>
+                  </div>
+                </div>
+                <p class="welcome-desc" data-i18n="app.desc"></p>
+                <div class="quick-actions">
+                  <button class="btn btn-primary" id="welcomeOpenFolder" type="button">
+                    <svg class="icon"><use href="#i-folder-open"></use></svg>
+                    <span data-i18n="welcome.openFolder"></span>
+                  </button>
+                  <button class="btn" id="welcomeOpenFile" type="button">
+                    <svg class="icon"><use href="#i-file"></use></svg>
+                    <span data-i18n="welcome.openFile"></span>
+                  </button>
+                  <button class="btn" id="welcomeNewFile" type="button">
+                    <svg class="icon"><use href="#i-plus"></use></svg>
+                    <span data-i18n="welcome.newFile"></span>
+                  </button>
+                  <button class="btn" id="welcomeOpenExample" type="button">
+                    <svg class="icon"><use href="#i-code"></use></svg>
+                    <span data-i18n="welcome.openExample"></span>
+                  </button>
+                </div>
+                <div class="welcome-section">
+                  <div class="section-label" data-i18n="welcome.recentFiles"></div>
+                  <div class="recent-list" id="recentFilesList"></div>
+                </div>
+                <div class="welcome-section">
+                  <div class="section-label" data-i18n="welcome.recentProjects"></div>
+                  <div class="recent-list" id="recentProjectsList"></div>
+                </div>
+              </div>
+              <aside class="welcome-side">
+                <div class="env-card" id="welcomeEnvCard">
+                  <div class="env-card-head">
+                    <span data-i18n="welcome.envTitle"></span>
+                    <span id="welcomeEnvBadge" class="env-badge"></span>
+                  </div>
+                  <div id="welcomeEnvList" class="env-list"></div>
+                  <div class="env-actions">
+                    <button class="btn btn-primary" id="welcomeInstallEnv" type="button">
+                      <svg class="icon"><use href="#i-download"></use></svg>
+                      <span data-i18n="welcome.installEnv"></span>
+                    </button>
+                    <button class="btn btn-ghost" id="welcomeRecheckEnv" type="button">
+                      <svg class="icon"><use href="#i-refresh"></use></svg>
+                      <span data-i18n="welcome.recheck"></span>
+                    </button>
+                  </div>
+                  <p class="env-hint" data-i18n="env.installHint"></p>
+                </div>
+                <div class="tip-card" data-i18n="welcome.tip"></div>
+              </aside>
+            </div>
+          </div>
+          <div class="editor-container" id="editorContainer">
+            <textarea id="code" spellcheck="false"></textarea>
+          </div>
+        </div>
+        <div class="splitter splitter-h" id="panelSplitter" role="separator"></div>
+        <div class="panel" id="panel">
+          <div class="panel-head">
+            <div class="panel-tabs">
+              <button class="panel-tab active" id="panelProblemsTab" type="button">
+                <span data-i18n="panel.problems"></span>
+                <span id="problemCount" class="count-badge">0</span>
+              </button>
+              <button class="panel-tab" id="panelOutputTab" type="button" data-i18n="panel.output"></button>
+            </div>
+            <div class="panel-head-actions">
+              <span id="jobProgressLabel" class="job-progress-label"></span>
+              <button class="icon-btn small" id="panelCancel" type="button" data-i18n-title="panel.cancel" hidden>
+                <svg class="icon"><use href="#i-close"></use></svg>
+              </button>
+              <button class="icon-btn small" id="panelClear" type="button" data-i18n-title="panel.clear">
+                <svg class="icon"><use href="#i-trash"></use></svg>
+              </button>
+              <button class="icon-btn small" id="panelHide" type="button" data-i18n-title="panel.close">
+                <svg class="icon"><use href="#i-chevron-down"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="panel-view" id="problemsView">
+              <div class="empty-note" data-i18n="panel.noProblems"></div>
+            </div>
+            <pre class="panel-view output-view" id="outputView"></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="statusbar">
+      <span id="statusFile" class="status-file" data-i18n="status.noFile">未打开文件</span>
+      <span id="statusPos" class="status-item"></span>
+      <span class="status-item" data-i18n="status.spaces">空格：2</span>
+      <span class="status-item" data-i18n="status.encoding">UTF-8</span>
+      <span class="status-spacer"></span>
+      <span id="statusJob" class="status-item"></span>
+      <span id="statusVersion" class="status-item"></span>
+    </footer>
+  </div>
+
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+  <div id="contextMenuRoot"></div>
+
+  <script src="vendor/codemirror/codemirror.min.js"></script>
+  <script src="vendor/codemirror/addon/dialog/dialog.min.js"></script>
+  <script src="vendor/codemirror/addon/search/searchcursor.min.js"></script>
+  <script src="vendor/codemirror/addon/search/search.min.js"></script>
+  <script src="vendor/codemirror/addon/search/jump-to-line.min.js"></script>
+  <script src="vendor/codemirror/addon/edit/closebrackets.min.js"></script>
+  <script src="vendor/codemirror/addon/edit/matchbrackets.min.js"></script>
+  <script src="vendor/codemirror/addon/selection/active-line.min.js"></script>
+  <script src="vendor/codemirror/addon/comment/comment.min.js"></script>
+  <script src="vendor/codemirror/addon/hint/show-hint.min.js"></script>
+  <script src="i18n.js"></script>
+  <script src="mobph-mode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

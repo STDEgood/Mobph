@@ -30,6 +30,23 @@ APP_TITLE = 'Mobph 编辑器'
 DIAG_RE = re.compile(r'^(?P<file>.+?):(?P<line>\d+):(?P<col>\d+): '
                      r'(?P<sev>error|warning):\s*(?P<msg>.*)$')
 
+
+def _console_python() -> str:
+    """编辑器可能由 pythonw.exe 启动，子进程用 python.exe 才更可靠。"""
+    exe = Path(sys.executable)
+    if exe.name.lower() == 'pythonw.exe':
+        cand = exe.with_name('python.exe')
+        if cand.exists():
+            return str(cand)
+    return sys.executable
+
+
+def _child_env() -> dict[str, str]:
+    env = os.environ.copy()
+    env['PYTHONUTF8'] = '1'
+    env['PYTHONIOENCODING'] = 'utf-8'
+    return env
+
 COLORS = {
     'comment': '#6A737D',
     'string': '#C41A16',
@@ -783,7 +800,9 @@ class MobphEditor:
                     args, cwd=str(cwd) if cwd else None,
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                     text=True, encoding='utf-8', errors='replace',
-                    stdin=subprocess.DEVNULL)
+                    stdin=subprocess.DEVNULL, env=_child_env(),
+                    creationflags=(
+                        subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0))
                 for line in proc.stdout:
                     self.queue.put(('out', line.rstrip()))
                 code = proc.wait()
@@ -824,7 +843,7 @@ class MobphEditor:
         if not self._ensure_saved():
             return
         self.problems.delete(*self.problems.get_children())
-        args = [sys.executable, '-m', 'mobph', 'check', str(self.path)]
+        args = [_console_python(), '-m', 'mobph', 'check', str(self.path)]
         self._run_job(args, self.path.parent, '检查', self._after_check)
 
     def _after_check(self, ok: bool):
@@ -869,7 +888,7 @@ class MobphEditor:
         out_dir = self.path.parent / '.mobph-build'
         out_dir.mkdir(exist_ok=True)
         apk = out_dir / (self.path.stem + '.apk')
-        args = [sys.executable, '-m', 'mobph', 'build', 'app', str(self.path),
+        args = [_console_python(), '-m', 'mobph', 'build', 'app', str(self.path),
                 '--workdir', str(out_dir), '-o', str(apk)]
         self._run_job(args, self.path.parent, '构建', self._after_build)
 

@@ -4,6 +4,37 @@
 破坏语言表面（关键字、语义、原本报错的不再报错）升 **MAJOR**，
 新增内置函数/组件/属性升 **MINOR**，纯修复升 **PATCH**。
 
+## 1.10.0
+
+桌面编辑器改为 HTML/WebView2 界面（保留 Tkinter 回退），补齐首次启动、环境补全与构建反馈。
+
+### 编辑器
+
+- **HTML/WebView2 界面**：编辑器前端使用 HTML/CSS/JS + CodeMirror 5，
+  桌面壳使用 pywebview / WebView2；Windows 安装包已内置，旧版 Tk 编辑器继续作为回退
+  （`MOBPH_EDITOR_TK=1` 可强制使用）
+- **首次欢迎页**：最近文件/项目、示例、环境状态；缺少 JDK 17+ / Android SDK 时
+  可一键运行 `mobph doctor --install`，安装日志实时显示
+- **操作逻辑重做**：多标签页、文件树（懒加载）、菜单栏、编辑器/文件树/标签页右键菜单、
+  命令面板（`Ctrl+Shift+P`）、查找/替换、未保存提示、新建/重命名/删除/另存为
+- **构建与诊断反馈**：`F5` 检查、`F7` 构建、`F8` 安装；输出实时流式显示；
+  问题面板与编辑器行标记联动，点击跳到出错行列；构建成功/失败有明确通知，
+  成功通知可直接打开 APK 所在目录或安装到手机
+- **界面**：深/浅色主题、简体中文/English、字号缩放；界面可在 900px 宽窗口下使用
+- **插件兼容**：保留命令、代码片段、补全词、关键字高亮和保存钩子；
+  为旧版 Tk 文本 API 提供常用兼容层（`get` / `insert` / `delete` / `index` 等）
+- **子进程修复**：新的编辑器（以及旧版 Tk 回退）启动构建/检查时改用同目录的
+  `python.exe`，强制 UTF-8 输出；避免由 `pythonw.exe` 启动时构建日志与 APK 构建异常
+- **文件对话框**：使用独立 Tk 进程显示系统打开/保存/选择文件夹对话框，
+  避免在 WebView2 的 JS API 线程里直接调用 WinForms 对话框
+
+### 安装与依赖
+
+- `mobph edit` 默认尝试 HTML 编辑器；pywebview 或 WebView2 不可用时自动回退 Tkinter
+- 源码安装可执行 `pip install -e ".[editor]"` 安装可选依赖 `pywebview>=6.0`
+- Windows Setup 1.10.0 内置 Python、Tk 与 pywebview/pythonnet；WebView2 运行时缺失时回退 Tkinter
+- 更新安装包说明与编辑器截图
+
 ## 1.9.0
 
 桌面编辑器、环境自动安装、Windows 右键集成。

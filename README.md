@@ -7,7 +7,7 @@
 [![CI](https://github.com/STDEgood/Mobph/actions/workflows/ci.yml/badge.svg)](https://github.com/STDEgood/Mobph/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
-[![Version](https://img.shields.io/badge/version-1.8.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.10.0-blue.svg)](CHANGELOG.md)
 
 </div>
 
@@ -95,20 +95,20 @@ adb install -r dist/hello.apk
 **工具链**：`check` / `parse` / `tokens` / `complete` / `build` / `doctor` / `edit`；
 正式发布支持 `--version-name/--version-code/--keystore/--minify`（R8）；
 编译期诊断带行列号与源码高亮，模块内联后仍指回真实文件；
-**桌面编辑器**（Tkinter，零依赖）与**环境自动安装**见下节。
+**桌面编辑器**（HTML/WebView2 界面，Tkinter 自动回退）与**环境自动安装**见下节。
 
 | 项 | 结果 |
 |---|---|
 | 测试 | **168 个单元测试 + 13 个构建测试 + 30 个语言一致性用例** |
 | CI | Linux/Windows × Python 3.10/3.12 单元测试 + Linux 完整 APK 构建 |
-| 依赖 | 编译器与编辑器都是**纯 Python 标准库**；构建只用 JDK 与 Android SDK 自带工具 |
+| 依赖 | 编译器是**纯 Python 标准库**；HTML 编辑器使用可选依赖 `pywebview`，缺失时回退到标准库 Tkinter；构建只用 JDK 与 Android SDK 自带工具 |
 
 ## 演示 App
 
 `mobph/examples/demo.mob` 是一个 10 页的完整示例，覆盖上面的全部能力：
 
 ```powershell
-mobph build app mobph/examples/demo.mob -o dist/mobph-demo.apk --version-name 1.8.0 --version-code 9
+mobph build app mobph/examples/demo.mob -o dist/mobph-demo.apk --version-name 1.10.0 --version-code 10
 adb install -r dist/mobph-demo.apk
 ```
 
@@ -134,16 +134,26 @@ mobph edit                    # 打开空编辑器
 mobph edit examples/demo.mob  # 直接打开某个文件
 ```
 
-零第三方依赖（Python + Tkinter）：
+Windows 安装包内置的是 HTML/WebView2 界面。从源码运行时推荐安装可选编辑器依赖：
 
-- **语法高亮**：注释 / 字符串 / 模板变量 / 数字 / 颜色 / 关键字 / 组件 / 属性 / 事件 / 类型，
-  关键字表直接取自编译器常量，不维护第二份
+```powershell
+pip install -e ".[editor]"     # pywebview + WebView2 界面
+mobph edit
+```
+
+如果没装 pywebview 或系统没有 WebView2 运行时，会自动回退到旧版 Tkinter 编辑器；
+也可以用 `MOBPH_EDITOR_TK=1` 强制使用旧编辑器。
+
+- **首次欢迎页**：最近文件/最近项目、示例、环境状态；缺少 JDK 17+ / Android SDK 时
+  一键补全环境，安装日志实时显示
+- **主流编辑器操作**：多标签页、文件树、菜单栏、编辑器/文件树/标签页右键菜单、
+  命令面板（`Ctrl+Shift+P`）、查找/替换、未保存提示、新建/重命名/删除/另存为
+- **构建反馈**：`F5` 检查、`F7` 构建 APK、`F8` 安装到手机；输出实时流式显示；
+  问题面板和行标记联动，点击跳到出错行列；成功后可直接打开 APK 目录或安装
+- **界面**：深/浅色主题、简体中文/English、字号缩放；语法高亮的关键字表直接取自编译器常量
 - **补全**：`Ctrl+Space`，与命令行 `mobph complete` 同一套上下文推断
-- 行号、当前行高亮、回车自动缩进、`Ctrl+/` 切换注释、`Ctrl+Alt+L` 按 2 空格规则重排缩进
-- **问题面板**：`F5` 跑语义检查，逐条列出，双击跳到出错行列
-- **一键构建**：`F7` 构建 APK、`F8` `adb install` 到手机，日志实时打进输出面板
-- 左侧项目 `.mob` 文件树、查找、字号缩放、右键菜单
-- **插件**：`~/.mobph/plugins/*.py` 与 `<项目>/.mobph/plugins/*.py`，插件出错只影响自己
+- **插件**：`~/.mobph/plugins/*.py` 与 `<项目>/.mobph/plugins/*.py`，
+  支持命令、代码片段、补全词、高亮关键字、保存钩子；插件出错只影响自己
 
 ### 插件写法
 
@@ -153,7 +163,7 @@ KEYWORDS = ['我的关键字']                       # 额外高亮
 SNIPPETS = {'网络请求': 'set raw = await get "https://example.com"\n'}
 
 def setup(api):
-    api.register_command('统计行数', show_stats)  # 进「工具」菜单
+    api.register_command('统计行数', show_stats)  # 进「插件」菜单
     api.add_completions(['json_get', 'save_json'])
     api.on_save(lambda path, text: print(f'保存了 {path}'))
 
@@ -184,7 +194,8 @@ mobph doctor --install  # 缺什么自动装（下载到 ~/.mobph，不需要管
 `--install` 会下载 Temurin JDK 17 与 Android cmdline-tools，再用 `sdkmanager`
 安装 `platform-tools`、`platforms;android-34`、`build-tools;34.0.0`。
 **不改系统环境变量**：路径写进 `~/.mobph/config.json`，编译器与编辑器都从这个文件读。
-编辑器启动时若发现环境缺失，会弹窗询问是否自动安装，进度打在输出面板。
+编辑器欢迎页和右上角环境按钮会显示状态，缺少 JDK/Android SDK 时可以一键补全；
+点击构建前也会先检查并引导安装。
 
 ## 项目结构
 
@@ -202,6 +213,8 @@ Mobph/
 │  │  ├─ ir/                 中间表示
 │  │  └─ codegen/            Java 源码 + AndroidManifest 生成
 │  ├─ backends/android.py    javac / d8 / R8 / aapt2 / apksigner 流水线
+│  ├─ editor/                旧版 Tkinter 编辑器、高亮与插件加载
+│  ├─ editor_web/            HTML/WebView2 编辑器（后端 + 前端 + 文件对话框）
 │  ├─ examples/              14 个示例（含 10 页演示 App 与模块化示例）
 │  └─ tests/                 单元测试 + 一致性用例
 ├─ pyproject.toml

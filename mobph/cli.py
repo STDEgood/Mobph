@@ -240,7 +240,7 @@ def cmd_doctor(args):
 
 def cmd_edit(args):
     """打开桌面编辑器。"""
-    from .editor.app import run_editor
+    from .editor import run_editor
 
     target = Path(args.file).resolve() if args.file else None
     if target is not None and not target.exists() and target.suffix != '.mob':
