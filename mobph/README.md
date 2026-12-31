@@ -467,7 +467,7 @@ $env:PYTHONPATH='C:\Mobph'
 python -m unittest mobph.tests.test_lexer mobph.tests.test_parser `
     mobph.tests.test_sema mobph.tests.test_codegen mobph.tests.test_lang `
     mobph.tests.test_conformance mobph.tests.test_complete `
-    mobph.tests.test_build
+    mobph.tests.test_editor_web mobph.tests.test_build
 ```
 
 - **`SPEC.md`** 是语言的规范性文档（语法 EBNF、类型规则、内置函数、运行时语义、
@@ -486,7 +486,7 @@ python -m unittest mobph.tests.test_lexer mobph.tests.test_parser `
   抓"生成的 Java 编译不过"；另有模块可见性测试（私有符号不能跨文件用、
   跨模块重名要报错）和发布构建测试（R8 + 自建 keystore + dexdump 验证 dex 没被删空）
 
-当前规模：**127 个单元测试 + 13 个构建测试**，全部通过。
+当前规模：**173 个单元测试 + 13 个构建测试**，全部通过。
 
 ## 编辑器集成
 

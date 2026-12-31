@@ -99,7 +99,7 @@ adb install -r dist/hello.apk
 
 | 项 | 结果 |
 |---|---|
-| 测试 | **168 个单元测试 + 13 个构建测试 + 30 个语言一致性用例** |
+| 测试 | **173 个单元测试 + 13 个构建测试 + 30 个语言一致性用例** |
 | CI | Linux/Windows × Python 3.10/3.12 单元测试 + Linux 完整 APK 构建 |
 | 依赖 | 编译器是**纯 Python 标准库**；HTML 编辑器使用可选依赖 `pywebview`，缺失时回退到标准库 Tkinter；构建只用 JDK 与 Android SDK 自带工具 |
 
@@ -228,7 +228,8 @@ Mobph/
 pip install -e .
 python -m unittest mobph.tests.test_lexer mobph.tests.test_parser `
     mobph.tests.test_sema mobph.tests.test_codegen mobph.tests.test_lang `
-    mobph.tests.test_conformance mobph.tests.test_complete mobph.tests.test_build
+    mobph.tests.test_conformance mobph.tests.test_complete `
+    mobph.tests.test_editor_web mobph.tests.test_build
 ```
 
 - **一致性用例**（`mobph/tests/conformance/`）：每个 `.mob` 首行声明 `// expect: ok` 或
